@@ -1,0 +1,301 @@
+<!-- templates/builder/configurator.html -->
+{% extends 'base.html' %}
+
+{% block title %}Configurador 'Arma tu PC' | COMPUGEEKS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    
+    <!-- Encabezado -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white flex items-center gap-3">
+            <span class="p-2 rounded-xl bg-neonGreen/10 text-neonGreen border border-neonGreen/20">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            </span>
+            Configurador 'Arma tu PC'
+        </h1>
+        <p class="text-gray-400 text-sm mt-1">Selecciona tus componentes con verificación automática de socket, RAM y consumo en Watts</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- SECCIÓN IZQUIERDA: Selección de Componentes -->
+        <div class="lg:col-span-8 space-y-4">
+            
+            <!-- Componente 1: Procesador (CPU) -->
+            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-neonGreen uppercase tracking-wider mb-2">1. Procesador (CPU)</label>
+                <select id="select-cpu" onchange="validateSetup()" class="builder-select w-full p-3 rounded-xl bg-darkBg/80 border border-white/10 text-white text-sm focus:outline-none focus:border-neonGreen">
+                    <option value="" data-price="0" data-socket="NA" data-watts="0">-- Selecciona un Procesador --</option>
+                    {% for p in cpus %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}" data-socket="{{ p.socket }}" data-watts="{{ p.tdp_watts|default:p.power_wattage|default:0 }}">
+                        {{ p.brand.name }} {{ p.name }} (Socket: {{ p.socket|default:'N/A' }}) - S/ {{ p.price }}
+                    </option>
+                    {% empty %}
+                    <option value="" disabled>No hay procesadores disponibles</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Componente 2: Placa Madre -->
+            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-neonGreen uppercase tracking-wider mb-2">2. Placa Madre (Motherboard)</label>
+                <select id="select-mobo" onchange="validateSetup()" class="builder-select w-full p-3 rounded-xl bg-darkBg/80 border border-white/10 text-white text-sm focus:outline-none focus:border-neonGreen">
+                    <option value="" data-price="0" data-socket="NA" data-ram="NA">-- Selecciona una Placa Madre --</option>
+                    {% for p in motherboards %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}" data-socket="{{ p.socket }}" data-ram="{{ p.ram_type }}">
+                        {{ p.brand.name }} {{ p.name }} (Socket: {{ p.socket|default:'N/A' }} | {{ p.ram_type|default:'RAM N/A' }}) - S/ {{ p.price }}
+                    </option>
+                    {% empty %}
+                    <option value="" disabled>No hay placas madre disponibles</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Componente 3: Memoria RAM -->
+            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-neonGreen uppercase tracking-wider mb-2">3. Memoria RAM</label>
+                <select id="select-ram" onchange="validateSetup()" class="builder-select w-full p-3 rounded-xl bg-darkBg/80 border border-white/10 text-white text-sm focus:outline-none focus:border-neonGreen">
+                    <option value="" data-price="0" data-ram="NA">-- Selecciona Memoria RAM --</option>
+                    {% for p in rams %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}" data-ram="{{ p.ram_type }}">
+                        {{ p.brand.name }} {{ p.name }} ({{ p.ram_type|default:'RAM' }}) - S/ {{ p.price }}
+                    </option>
+                    {% empty %}
+                    <option value="" disabled>No hay memorias RAM disponibles</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Componente 4: Tarjeta de Video (GPU) -->
+            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-neonGreen uppercase tracking-wider mb-2">4. Tarjeta de Video (GPU)</label>
+                <select id="select-gpu" onchange="validateSetup()" class="builder-select w-full p-3 rounded-xl bg-darkBg/80 border border-white/10 text-white text-sm focus:outline-none focus:border-neonGreen">
+                    <option value="" data-price="0" data-watts="0">-- Selecciona una Tarjeta de Video (Opcional) --</option>
+                    {% for p in gpus %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}" data-watts="{{ p.tdp_watts|default:p.power_wattage|default:0 }}">
+                        {{ p.brand.name }} {{ p.name }} (Consumo: {{ p.tdp_watts|default:p.power_wattage|default:0 }}W) - S/ {{ p.price }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Componente 5: Fuente de Poder (PSU) -->
+            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-neonGreen uppercase tracking-wider mb-2">5. Fuente de Poder (PSU)</label>
+                <select id="select-psu" onchange="validateSetup()" class="builder-select w-full p-3 rounded-xl bg-darkBg/80 border border-white/10 text-white text-sm focus:outline-none focus:border-neonGreen">
+                    <option value="" data-price="0" data-watts="0">-- Selecciona Fuente de Poder --</option>
+                    {% for p in psus %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}" data-watts="{{ p.tdp_watts|default:p.power_wattage|default:0 }}">
+                        {{ p.brand.name }} {{ p.name }} (Potencia: {{ p.tdp_watts|default:p.power_wattage|default:0 }}W) - S/ {{ p.price }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Componente 6: Gabinete / Case -->
+            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-neonGreen uppercase tracking-wider mb-2">6. Gabinete (Case)</label>
+                <select id="select-case" onchange="validateSetup()" class="builder-select w-full p-3 rounded-xl bg-darkBg/80 border border-white/10 text-white text-sm focus:outline-none focus:border-neonGreen">
+                    <option value="" data-price="0">-- Selecciona un Gabinete (Opcional) --</option>
+                    {% for p in cases %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}">
+                        {{ p.brand.name }} {{ p.name }} - S/ {{ p.price }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Componente 7: Almacenamiento (SSD / HDD) -->
+            <div class="glass-panel p-5 rounded-2xl border border-white/10">
+                <label class="block text-xs font-bold text-neonGreen uppercase tracking-wider mb-2">7. Almacenamiento (SSD / HDD)</label>
+                <select id="select-storage" onchange="validateSetup()" class="builder-select w-full p-3 rounded-xl bg-darkBg/80 border border-white/10 text-white text-sm focus:outline-none focus:border-neonGreen">
+                    <option value="" data-price="0">-- Selecciona Almacenamiento (Opcional) --</option>
+                    {% for p in storages %}
+                    <option value="{{ p.id }}" data-price="{{ p.price }}">
+                        {{ p.brand.name }} {{ p.name }} - S/ {{ p.price }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <!-- SECCIÓN DERECHA: Estado de Compatibilidad y Resumen -->
+        <div class="lg:col-span-4">
+            <div class="glass-panel p-6 rounded-2xl border border-white/10 sticky top-24 space-y-6">
+                <h3 class="text-lg font-bold text-white border-b border-white/10 pb-3">Estado de Compatibilidad</h3>
+
+                <!-- Contenedor de Alertas -->
+                <div id="compatibility-box" class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs leading-relaxed space-y-2">
+                    <p class="font-bold flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-neonGreen"></span>
+                        Configuración Válida
+                    </p>
+                    <p class="text-gray-300">Selecciona componentes para verificar compatibilidad de Socket, RAM y Consumo Energético.</p>
+                </div>
+
+                <!-- Ficha de Consumo Energético (Estilo Personalizado) -->
+                <div style="padding: 12px; background-color: #1e1e24; border-radius: 8px; color: #ffffff; font-family: sans-serif; font-size: 12px;">
+                    <div style="margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: #a0a0a0;">Consumo Estimado (TDP):</span>
+                        <span id="total-watts" style="font-weight: bold; color: #ffffff;">0 W</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: #a0a0a0;">Capacidad Fuente (PSU):</span>
+                        <span id="psu-watts" style="font-weight: bold; color: #ffffff;">0 W</span>
+                    </div>
+                </div>
+
+                <!-- Total Estimado -->
+                <div class="pt-4 border-t border-white/10 flex justify-between items-center">
+                    <span class="text-sm font-semibold text-gray-300">TOTAL PRESUPUESTO:</span>
+                    <span id="builder-total" class="text-2xl font-extrabold text-neonGreen">S/ 0.00</span>
+                </div>
+
+                <!-- Botón Generar Cotización -->
+                <button id="btn-submit-proforma" onclick="exportQuote()" class="w-full py-3 rounded-xl bg-neonGreen hover:bg-emerald-400 text-black font-extrabold text-sm transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] cursor-pointer">
+                    Generar Proforma / Cotización
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function validateSetup() {
+    const cpu = document.getElementById('select-cpu').selectedOptions[0];
+    const mobo = document.getElementById('select-mobo').selectedOptions[0];
+    const ram = document.getElementById('select-ram').selectedOptions[0];
+    const gpu = document.getElementById('select-gpu').selectedOptions[0];
+    const psu = document.getElementById('select-psu').selectedOptions[0];
+    const caseObj = document.getElementById('select-case')?.selectedOptions[0];
+    const storageObj = document.getElementById('select-storage')?.selectedOptions[0];
+
+    let warnings = [];
+    let totalPrice = 0;
+    
+    // Sumar Precios
+    totalPrice += parseFloat(cpu?.dataset.price || 0);
+    totalPrice += parseFloat(mobo?.dataset.price || 0);
+    totalPrice += parseFloat(ram?.dataset.price || 0);
+    totalPrice += parseFloat(gpu?.dataset.price || 0);
+    totalPrice += parseFloat(psu?.dataset.price || 0);
+    totalPrice += parseFloat(caseObj?.dataset.price || 0);
+    totalPrice += parseFloat(storageObj?.dataset.price || 0);
+
+    // Sumar Consumos (TDP)
+    let cpuWatts = parseInt(cpu?.dataset.watts || 0);
+    let gpuWatts = parseInt(gpu?.dataset.watts || 0);
+    let totalWatts = cpuWatts + gpuWatts + (cpu.value || mobo.value ? 50 : 0);
+    let psuWatts = parseInt(psu?.dataset.watts || 0);
+
+    // Validar Socket (CPU vs MOBO)
+    if (cpu?.value && mobo?.value) {
+        if (cpu.dataset.socket !== mobo.dataset.socket && cpu.dataset.socket !== 'NA' && mobo.dataset.socket !== 'NA') {
+            warnings.push(`Incompatibilidad de Socket: Procesador (${cpu.dataset.socket}) no encaja en la Placa (${mobo.dataset.socket}).`);
+        }
+    }
+
+    // Validar RAM (RAM vs MOBO)
+    if (ram?.value && mobo?.value) {
+        if (ram.dataset.ram !== mobo.dataset.ram && ram.dataset.ram !== 'NA' && mobo.dataset.ram !== 'NA') {
+            warnings.push(`Incompatibilidad de Memoria: RAM (${ram.dataset.ram}) no es compatible con la Placa (${mobo.dataset.ram}).`);
+        }
+    }
+
+    // Validar Fuente de Poder vs Consumo Ensamble
+    if (psu?.value && totalWatts > psuWatts) {
+        warnings.push(`Potencia Insuficiente: El ensamble requiere ~${totalWatts}W y la fuente solo entrega ${psuWatts}W.`);
+    }
+
+    // Actualizar UI de Compatibilidad
+    const box = document.getElementById('compatibility-box');
+    if (warnings.length > 0) {
+        box.className = "p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs leading-relaxed space-y-2";
+        box.innerHTML = `<p class="font-bold">⚠️ Conflicto Detectado:</p><ul class="list-disc pl-4 space-y-1">${warnings.map(w => `<li>${w}</li>`).join('')}</ul>`;
+    } else {
+        box.className = "p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs leading-relaxed space-y-2";
+        box.innerHTML = `<p class="font-bold flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-neonGreen"></span> Configuración Compatible</p><p class="text-gray-300">Todos los componentes seleccionados son compatibles entre sí.</p>`;
+    }
+
+    document.getElementById('total-watts').innerText = `${totalWatts} W`;
+    document.getElementById('psu-watts').innerText = `${psuWatts} W`;
+    document.getElementById('builder-total').innerText = `S/ ${totalPrice.toFixed(2)}`;
+}
+
+async function exportQuote() {
+    const selects = document.querySelectorAll('.builder-select');
+    const selectedIds = [];
+
+    selects.forEach(s => {
+        if (s.value) selectedIds.push(parseInt(s.value));
+    });
+
+    if (selectedIds.length === 0) {
+        alert('Por favor, selecciona al menos un componente antes de generar la proforma.');
+        return;
+    }
+
+    // Datos opcionales del cliente
+    const clientName = prompt("Nombre del Cliente para la Cotización:", "Cliente General") || "Cliente General";
+    const clientDoc = prompt("DNI / RUC del Cliente:", "-") || "-";
+
+    // Extraer datos de Consumo Energético
+    const totalWattsText = document.getElementById('total-watts').innerText;
+    const psuWattsText = document.getElementById('psu-watts').innerText;
+    const totalWatts = parseInt(totalWattsText) || 0;
+    const psuWatts = parseInt(psuWattsText) || 0;
+
+    const btn = document.getElementById('btn-submit-proforma');
+    btn.disabled = true;
+    btn.innerText = "Procesando y Generando Cotización...";
+
+    // Abrir una pestaña en blanco inmediatamente (evita bloqueo de popups)
+    const pdfWindow = window.open('about:blank', '_blank');
+
+    try {
+        const response = await fetch("{% url 'builder:generate_pdf' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                components: selectedIds,
+                client_name: clientName,
+                client_doc: clientDoc,
+                total_watts: totalWatts,
+                psu_watts: psuWatts
+            })
+        });
+
+        const contentType = response.headers.get("content-type");
+
+        if (contentType && contentType.includes("application/pdf")) {
+            const blob = await response.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            if (pdfWindow) pdfWindow.location.href = blobUrl;
+        } else {
+            const data = await response.json();
+            if (response.ok && data.success) {
+                if (data.redirect_url && pdfWindow) {
+                    pdfWindow.location.href = data.redirect_url;
+                }
+            } else {
+                if (pdfWindow) pdfWindow.close();
+                alert(`Error: ${data.error || 'No se pudo generar la proforma.'}`);
+            }
+        }
+    } catch (err) {
+        if (pdfWindow) pdfWindow.close();
+        console.error(err);
+        alert('Ocurrió un error al procesar la cotización.');
+    } finally {
+        btn.disabled = false;
+        btn.innerText = "Generar Proforma / Cotización";
+    }
+}
+</script>
+{% endblock %}

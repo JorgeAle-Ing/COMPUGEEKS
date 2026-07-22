@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}COMPUGEEKS | ERP & POS{% endblock %}</title>
+
+    <!-- Script anti-parpadeo (FOUC): Carga el tema guardado antes de renderizar -->
+    <script>
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS (CDN para desarrollo) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        deepNavy: '#252470',
+                        indigoViolet: '#393482',
+                        darkPurple: '#4C2470',
+                        mediumPurple: '#5E3482',
+                        steelBlue: '#2C4F79',
+                        neonGreen: '#10B981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Transición suave entre cambios de tema */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* =========================================================
+           1. CORRECCIÓN GLOBAL DE FORMULARIOS E INPUTS
+           ========================================================= */
+        
+        /* MODO OSCURO: Inputs y Selects */
+        html.dark input, 
+        html.dark select, 
+        html.dark textarea {
+            background-color: rgba(37, 36, 112, 0.4) !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(94, 52, 130, 0.5) !important;
+        }
+
+        /* MODO OSCURO: Opciones dentro de los desplegables (<option>) */
+        html.dark select option {
+            background-color: #1a1838 !important;
+            color: #ffffff !important;
+        }
+
+        /* MODO OSCURO: Placeholders visibles */
+        html.dark input::placeholder, 
+        html.dark textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5) !important;
+        }
+
+        /* MODO CLARO: Inputs y Selects */
+        html:not(.dark) input,
+        html:not(.dark) select,
+        html:not(.dark) textarea {
+            background-color: #ffffff !important;
+            color: #252470 !important;
+            border: 1px solid rgba(37, 36, 112, 0.25) !important;
+        }
+
+        html:not(.dark) select option {
+            background-color: #ffffff !important;
+            color: #252470 !important;
+        }
+
+        html:not(.dark) input::placeholder, 
+        html:not(.dark) textarea::placeholder {
+            color: #2C4F79 !important;
+            opacity: 0.6;
+        }
+
+
+        /* =========================================================
+           2. MODO CLARO (Paleta #252470 / #2C4F79)
+           ========================================================= */
+        html:not(.dark) {
+            color-scheme: light;
+        }
+
+        html:not(.dark) body {
+            background-color: #F5F4F9;
+            color: #252470;
+            background-image: 
+                radial-gradient(circle at 15% 25%, rgba(37, 36, 112, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(76, 36, 112, 0.06), transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(44, 79, 121, 0.08), transparent 45%);
+            background-attachment: fixed;
+        }
+
+        /* Títulos y textos principales */
+        html:not(.dark) h1, 
+        html:not(.dark) h2, 
+        html:not(.dark) h3, 
+        html:not(.dark) h4,
+        html:not(.dark) .text-white {
+            color: #252470 !important;
+        }
+
+        /* Textos secundarios */
+        html:not(.dark) .text-gray-300,
+        html:not(.dark) .text-gray-400 {
+            color: #2C4F79 !important;
+        }
+
+        /* Tarjetas y Header en modo claro */
+        html:not(.dark) .glass-panel {
+            background: rgba(255, 255, 255, 0.88) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(37, 36, 112, 0.15) !important;
+            box-shadow: 0 10px 30px -10px rgba(37, 36, 112, 0.08);
+        }
+
+        html:not(.dark) .glass-nav {
+            background: rgba(255, 255, 255, 0.88) !important;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(37, 36, 112, 0.12) !important;
+        }
+
+
+        /* =========================================================
+           3. MODO OSCURO (Paleta Cyber Índigo/Púrpura)
+           ========================================================= */
+        html.dark {
+            color-scheme: dark;
+        }
+
+        html.dark body {
+            background-color: #0D0B1E;
+            color: #ffffff;
+            background-image: 
+                radial-gradient(circle at 15% 25%, rgba(37, 36, 112, 0.55), transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(76, 36, 112, 0.45), transparent 40%),
+                radial-gradient(circle at 50% 80%, rgba(44, 79, 121, 0.40), transparent 45%),
+                radial-gradient(circle at 20% 85%, rgba(94, 52, 130, 0.35), transparent 40%);
+            background-attachment: fixed;
+        }
+        
+        html.dark .glass-panel {
+            background: rgba(37, 36, 112, 0.22);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(94, 52, 130, 0.35);
+            box-shadow: 0 8px 32px 0 rgba(13, 11, 30, 0.37);
+        }
+        
+        html.dark .glass-nav {
+            background: rgba(13, 11, 30, 0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(94, 52, 130, 0.25);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col relative overflow-x-hidden">
+
+    <!-- Navigation Bar -->
+    <header class="fixed top-0 w-full z-50 glass-nav">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Logotipo (Izquierda) -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <!-- Ícono Chip con brillo Neón -->
+                    <svg class="w-8 h-8 text-neonGreen drop-shadow-[0_0_8px_rgba(16,185,129,0.8)]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                    </svg>
+                    <a href="{% url 'home' %}" class="font-extrabold text-2xl tracking-tight text-white hover:opacity-90 transition-opacity">
+                        COMPU<span class="text-neonGreen">GEEKS</span>
+                    </a>
+                </div>
+
+                <!-- Menú Superior (Centro) -->
+                <nav class="hidden md:flex space-x-1">
+                    <a href="{% url 'catalog:product_list' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Catálogo & Hardware</a>
+                    <a href="{% url 'builder:pc_builder' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Arma tu PC</a>
+                    <a href="{% url 'rma:rma_list' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Soporte & RMA</a>
+                    <a href="{% url 'pos:pos_terminal' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Tienda</a>
+                    <a href="{% url 'dashboard:index' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Dashboard ERP</a>
+                </nav>
+
+                <!-- Acciones (Derecha) -->
+                <div class="flex items-center space-x-3">
+
+                    <!-- BOTÓN CAMBIO DE TEMA (SOL / LUNA) -->
+                    <button id="theme-toggle" type="button" class="p-2.5 rounded-full text-gray-300 hover:bg-white/10 transition-colors focus:outline-none" title="Cambiar Tema">
+                        <!-- Ícono Sol (Modo Oscuro activo) -->
+                        <svg id="theme-toggle-light-icon" class="hidden w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 100 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path>
+                        </svg>
+                        <!-- Ícono Luna (Modo Claro activo) -->
+                        <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5 text-deepNavy" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                        </svg>
+                    </button>
+
+                    {% if user.is_authenticated %}
+                        <!-- Badge de Rol + Nombre de Usuario -->
+                        <div class="flex items-center gap-3 glass-panel px-4 py-2 rounded-full border border-neonGreen/30">
+                            <span class="text-xs px-2.5 py-0.5 rounded-full bg-neonGreen/20 text-neonGreen font-semibold border border-neonGreen/40">
+                                {{ user.get_role_display }}
+                            </span>
+                            <span class="text-sm font-semibold text-white">{{ user.username }}</span>
+                        </div>
+                        
+                        <!-- Botón Cerrar Sesión -->
+                        <form method="post" action="{% url 'logout' %}" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="text-xs text-gray-300 hover:text-red-400 font-medium transition-colors">
+                                Salir
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="px-6 py-2.5 rounded-full text-sm font-bold bg-white text-deepNavy hover:bg-gray-100 transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)]">
+                            Acceso al Sistema
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow pt-32 pb-12">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Script de Lógica para Conmutación de Tema -->
+    <script>
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const darkIcon = document.getElementById('theme-toggle-dark-icon');
+        const lightIcon = document.getElementById('theme-toggle-light-icon');
+
+        function updateThemeIcons() {
+            if (document.documentElement.classList.contains('dark')) {
+                lightIcon.classList.remove('hidden');
+                darkIcon.classList.add('hidden');
+            } else {
+                lightIcon.classList.add('hidden');
+                darkIcon.classList.remove('hidden');
+            }
+        }
+
+        updateThemeIcons();
+
+        themeToggleBtn.addEventListener('click', function() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeIcons();
+        });
+    </script>
+
+</body>
+</html>

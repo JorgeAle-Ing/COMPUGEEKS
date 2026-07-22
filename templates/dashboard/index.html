@@ -1,0 +1,205 @@
+<!-- templates/dashboard/index.html -->
+{% extends 'base.html' %}
+
+{% block title %}Dashboard ERP | COMPUGEEKS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+    
+    <!-- Encabezado del Dashboard -->
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white flex items-center gap-3">
+                <span class="p-2 rounded-xl bg-neonGreen/10 text-neonGreen border border-neonGreen/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                </span>
+                Dashboard ERP Executive
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Visión general del estado comercial, inventario y soporte de COMPUGEEKS</p>
+        </div>
+
+        <!-- Botones de Acción y Estado -->
+        <div class="flex items-center gap-3 self-start md:self-auto">
+            <!-- BOTÓN EXPORTAR PDF -->
+            <a href="{% url 'dashboard:export_pdf' %}" target="_blank" class="px-4 py-2.5 bg-neonGreen/10 hover:bg-neonGreen/20 border border-neonGreen/40 text-neonGreen font-semibold rounded-xl text-xs transition-all flex items-center gap-2 group shadow-lg shadow-neonGreen/5">
+                <svg class="w-4 h-4 text-neonGreen group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                Exportar Reporte PDF
+            </a>
+
+            <!-- Badge de Estado del Sistema -->
+            <div class="text-xs font-mono text-neonGreen bg-neonGreen/10 px-4 py-2.5 rounded-xl border border-neonGreen/20 flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-neonGreen animate-pulse"></span>
+                SISTEMA OPERATIVO
+            </div>
+        </div>
+    </div>
+
+    <!-- TARJETAS KPIS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        
+        <!-- KPI 1: Valor Inventario -->
+        <div class="glass-panel p-5 rounded-2xl border border-white/10 relative overflow-hidden">
+            <div class="text-xs font-semibold uppercase text-gray-400 tracking-wider mb-2">Valor del Inventario</div>
+            <div class="text-2xl font-extrabold text-white">S/ {{ inventory_value|floatformat:2 }}</div>
+            <div class="text-[11px] text-emerald-400 mt-2 flex items-center gap-1">
+                <span>Capital total en stock</span>
+            </div>
+        </div>
+
+        <!-- KPI 2: Productos Registrados -->
+        <div class="glass-panel p-5 rounded-2xl border border-white/10 relative overflow-hidden">
+            <div class="text-xs font-semibold uppercase text-gray-400 tracking-wider mb-2">Catálogo Activo</div>
+            <div class="text-2xl font-extrabold text-white">{{ total_products }}</div>
+            <div class="text-[11px] text-gray-400 mt-2">Productos listados para venta</div>
+        </div>
+
+        <!-- KPI 3: Stock Crítico -->
+        <div class="glass-panel p-5 rounded-2xl border border-white/10 relative overflow-hidden">
+            <div class="text-xs font-semibold uppercase text-gray-400 tracking-wider mb-2">Stock Crítico (&le; 5 u)</div>
+            <div class="text-2xl font-extrabold {% if low_stock_count > 0 %}text-amber-400{% else %}text-white{% endif %}">
+                {{ low_stock_count }}
+            </div>
+            <div class="text-[11px] text-amber-400/80 mt-2">Requieren reabastecimiento</div>
+        </div>
+
+        <!-- KPI 4: RMA Activos -->
+        <div class="glass-panel p-5 rounded-2xl border border-white/10 relative overflow-hidden">
+            <div class="text-xs font-semibold uppercase text-gray-400 tracking-wider mb-2">Tickets RMA en Taller</div>
+            <div class="text-2xl font-extrabold text-neonGreen">{{ pending_rma_count }}</div>
+            <div class="text-[11px] text-neonGreen/80 mt-2">Equipos en proceso de reparación</div>
+        </div>
+
+    </div>
+
+    <!-- TABLAS DE DETALLE -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Columna Izquierda: Alertas de Stock Crítico -->
+        <div class="lg:col-span-6 glass-panel p-6 rounded-2xl border border-white/10">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    Alertas de Reabastecimiento
+                </h3>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-gray-300">
+                    <thead class="bg-white/5 uppercase text-gray-400 border-b border-white/10">
+                        <tr>
+                            <th class="p-3">Producto</th>
+                            <th class="p-3">Marca</th>
+                            <th class="p-3">Stock</th>
+                            <th class="p-3 text-right">Precio</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        {% for p in low_stock_products %}
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <td class="p-3 font-semibold text-white">{{ p.name }}</td>
+                            <td class="p-3 text-gray-400">{{ p.brand.name|default:p.brand|default:"-" }}</td>
+                            <td class="p-3 font-bold text-amber-400 bg-amber-500/10 rounded-lg px-2 inline-block my-1">
+                                {{ p.stock_general }} u.
+                            </td>
+                            <td class="p-3 text-right font-bold text-white">S/ {{ p.price|floatformat:2 }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="p-6 text-center text-gray-500">
+                                Todo el inventario está con niveles óptimos de stock.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Últimos Tickets RMA -->
+        <div class="lg:col-span-6 glass-panel p-6 rounded-2xl border border-white/10">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-neonGreen"></span>
+                    Últimos Tickets de Soporte
+                </h3>
+                {% if rma_list_url %}
+                    <a href="{{ rma_list_url }}" class="text-xs text-neonGreen hover:underline">Ver todos →</a>
+                {% endif %}
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-gray-300">
+                    <thead class="bg-white/5 uppercase text-gray-400 border-b border-white/10">
+                        <tr>
+                            <th class="p-3">Código</th>
+                            <th class="p-3">Cliente</th>
+                            <th class="p-3">Equipo</th>
+                            <th class="p-3 text-right">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-white/5">
+                        {% for rma in recent_rma %}
+                        <tr class="hover:bg-white/5 transition-colors">
+                            <!-- Código del Ticket -->
+                            <td class="p-3 font-mono font-bold text-neonGreen">
+                                {% if rma.ticket_code %}
+                                    {{ rma.ticket_code }}
+                                {% elif rma.code %}
+                                    {{ rma.code }}
+                                {% else %}
+                                    RMA-{{ rma.id }}
+                                {% endif %}
+                            </td>
+
+                            <!-- Cliente -->
+                            <td class="p-3 font-semibold text-white">
+                                {% if rma.customer_name %}
+                                    {{ rma.customer_name }}
+                                {% elif rma.client_name %}
+                                    {{ rma.client_name }}
+                                {% else %}
+                                    {{ rma.client|default:"-" }}
+                                {% endif %}
+                            </td>
+
+                            <!-- Equipo -->
+                            <td class="p-3 text-gray-400">
+                                {% if rma.device_model %}
+                                    {{ rma.device_model }}
+                                {% elif rma.equipment %}
+                                    {{ rma.equipment }}
+                                {% else %}
+                                    {{ rma.device|default:"-" }}
+                                {% endif %}
+                            </td>
+
+                            <!-- Estado -->
+                            <td class="p-3 text-right">
+                                <span class="px-2 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                    {% if rma.get_status_display %}
+                                        {{ rma.get_status_display }}
+                                    {% else %}
+                                        {{ rma.status }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="p-6 text-center text-gray-500">
+                                No hay ingresos recientes a taller.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

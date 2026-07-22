@@ -1,0 +1,318 @@
+<!-- templates/pos/terminal.html -->
+{% extends 'base.html' %}
+
+{% block title %}Punto de Venta | COMPUGEEKS{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    <!-- Encabezado del POS -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-white flex items-center gap-3">
+                <span class="p-2 rounded-xl bg-neonGreen/10 text-neonGreen border border-neonGreen/20">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </span>
+                Punto de Venta POS
+            </h1>
+            <p class="text-gray-400 text-sm mt-1">Atención rápida en mostrador y gestión de comprobantes</p>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <span class="text-xs px-3 py-1.5 rounded-full glass-panel text-gray-300 font-mono">Caja 01 - Tienda Puno</span>
+        </div>
+    </div>
+
+    <!-- Layout Dividido: Búsqueda/Productos (Izquierda) vs Carrito/Cobro (Derecha) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- SECCIÓN IZQUIERDA: Catálogo de Selección Rápida -->
+        <div class="lg:col-span-7 space-y-6">
+            <!-- Buscador Rápido con Código de Barras -->
+            <div class="glass-panel p-4 rounded-2xl relative">
+                <input 
+                    type="text" 
+                    id="search-input"
+                    oninput="filterProducts()"
+                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-darkBg/60 text-white placeholder-gray-500 border border-white/10 focus:outline-none focus:border-neonGreen transition-all text-sm" 
+                    placeholder="Buscar producto por nombre, marca o escanear código de barras..."
+                >
+                <svg class="w-5 h-5 text-gray-500 absolute left-7 top-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+
+            <!-- Grilla de Selección Rápida -->
+            <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-h-[550px] overflow-y-auto pr-1">
+                {% for product in products %}
+                <button type="button"
+                        data-id="{{ product.id }}"
+                        data-name="{{ product.name }}"
+                        data-price="{{ product.price }}"
+                        data-brand="{{ product.brand.name }}"
+                        data-stock="{{ product.stock_general }}"
+                        onclick="handleAddToCart(this)" 
+                        class="product-card glass-panel p-4 rounded-xl text-left border border-white/5 hover:border-neonGreen/40 transition-all hover:scale-[1.02] flex flex-col justify-between h-36 group">
+                    <div>
+                        <span class="text-[10px] font-mono text-neonGreen uppercase block mb-1">{{ product.brand.name }}</span>
+                        <h4 class="product-name text-white text-xs font-bold line-clamp-2 group-hover:text-neonGreen transition-colors">{{ product.name }}</h4>
+                    </div>
+                    <div class="flex justify-between items-end mt-2">
+                        <span class="text-xs text-gray-400">Stock: <span class="font-semibold text-gray-200">{{ product.stock_general }}</span></span>
+                        <span class="text-sm font-extrabold text-white">S/ {{ product.price }}</span>
+                    </div>
+                </button>
+                {% empty %}
+                <div class="col-span-full glass-panel p-6 text-center text-gray-400 text-sm">
+                    No hay productos registrados en el catálogo.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- SECCIÓN DERECHA: Resumen de Venta / Cotización -->
+        <div class="lg:col-span-5">
+            <div class="glass-panel p-6 rounded-2xl border border-white/10 shadow-2xl space-y-6">
+                <h3 class="text-lg font-bold text-white border-b border-white/10 pb-3 flex justify-between items-center">
+                    <span>Detalle del Pedido</span>
+                    <button onclick="clearCart()" class="text-xs text-red-400 hover:underline font-normal">Limpiar</button>
+                </h3>
+
+                <!-- Contenedor de Items del Carrito -->
+                <div id="cart-items" class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                    <p id="empty-cart-msg" class="text-center text-gray-500 text-sm py-8">No hay productos agregados al pedido</p>
+                </div>
+
+                <!-- Formulario de Emisión -->
+                <div class="pt-4 border-t border-white/10 space-y-4">
+                    <!-- Datos de Cliente -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Cliente</label>
+                            <input type="text" id="cust-name" value="Cliente Varios" class="w-full px-3 py-2 rounded-lg bg-darkBg/60 border border-white/10 text-white text-xs focus:outline-none focus:border-neonGreen">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">DNI / RUC</label>
+                            <input type="text" id="cust-doc" placeholder="Opcional" class="w-full px-3 py-2 rounded-lg bg-darkBg/60 border border-white/10 text-white text-xs focus:outline-none focus:border-neonGreen">
+                        </div>
+                    </div>
+
+                    <!-- Tipo Comprobante & Método Pago -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Comprobante</label>
+                            <select id="doc-type" class="w-full px-3 py-2 rounded-lg bg-darkBg/80 border border-white/10 text-white text-xs focus:outline-none focus:border-neonGreen">
+                                <option value="Boleta Electrónica">Boleta Electrónica</option>
+                                <option value="Factura Electrónica">Factura Electrónica</option>
+                                <option value="Proforma / Cotización">Proforma / Cotización</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-400 mb-1">Método de Pago</label>
+                            <select id="pay-method" class="w-full px-3 py-2 rounded-lg bg-darkBg/80 border border-white/10 text-white text-xs focus:outline-none focus:border-neonGreen">
+                                <option value="Efectivo">Efectivo</option>
+                                <option value="Yape / Plin">Yape / Plin</option>
+                                <option value="Tarjeta de Débito/Crédito">Tarjeta</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Cálculo Total -->
+                    <div class="pt-3 border-t border-white/10 flex justify-between items-center">
+                        <span class="text-sm font-semibold text-gray-300">TOTAL A PAGAR:</span>
+                        <span id="cart-total" class="text-2xl font-extrabold text-neonGreen">S/ 0.00</span>
+                    </div>
+
+                    <button id="btn-process" onclick="processSale()" class="w-full py-3 rounded-xl bg-neonGreen hover:bg-emerald-400 text-black font-extrabold text-sm transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] disabled:opacity-50 disabled:cursor-not-allowed">
+                        Procesar Transacción
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Lógica JavaScript Dinámica -->
+<script>
+    let cart = [];
+
+    // Obtener Token CSRF de Django
+    function getCsrfToken() {
+        const tokenInput = document.querySelector('[name=csrfmiddlewaretoken]');
+        return tokenInput ? tokenInput.value : '';
+    }
+
+    // Filtrar productos dinámicamente por nombre o marca
+    function filterProducts() {
+        const query = document.getElementById('search-input').value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.product-card');
+
+        cards.forEach(card => {
+            const name = card.dataset.name.toLowerCase();
+            const brand = card.dataset.brand.toLowerCase();
+
+            if (name.includes(query) || brand.includes(query)) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+    }
+
+    // Agregar producto al carrito leyendo datasets
+    function handleAddToCart(btn) {
+        const id = parseInt(btn.dataset.id);
+        const name = btn.dataset.name;
+        const price = parseFloat(btn.dataset.price);
+        const brand = btn.dataset.brand;
+        const stock = parseInt(btn.dataset.stock);
+
+        if (stock <= 0) {
+            alert(`El producto "${name}" no tiene stock disponible.`);
+            return;
+        }
+
+        let existing = cart.find(item => item.id === id);
+        if (existing) {
+            if (existing.qty + 1 > stock) {
+                alert(`No puedes agregar más unidades. Stock disponible: ${stock}`);
+                return;
+            }
+            existing.qty += 1;
+        } else {
+            cart.push({ id, name, price, brand, stock, qty: 1 });
+        }
+        renderCart();
+    }
+
+    // Incrementar / Decrementar cantidad
+    function updateQty(id, change) {
+        let item = cart.find(i => i.id === id);
+        if (!item) return;
+
+        if (change > 0 && item.qty + change > item.stock) {
+            alert(`Stock máximo alcanzado (${item.stock} u.)`);
+            return;
+        }
+
+        item.qty += change;
+        if (item.qty <= 0) {
+            removeFromCart(id);
+        } else {
+            renderCart();
+        }
+    }
+
+    // Remover producto
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        renderCart();
+    }
+
+    // Limpiar carrito
+    function clearCart() {
+        cart = [];
+        renderCart();
+    }
+
+    // Renderizar lista de productos y actualizar total
+    function renderCart() {
+        const container = document.getElementById('cart-items');
+        const totalElem = document.getElementById('cart-total');
+
+        if (cart.length === 0) {
+            container.innerHTML = '<p id="empty-cart-msg" class="text-center text-gray-500 text-sm py-8">No hay productos agregados al pedido</p>';
+            totalElem.innerText = 'S/ 0.00';
+            return;
+        }
+
+        let html = '';
+        let total = 0;
+
+        cart.forEach(item => {
+            let subtotal = item.price * item.qty;
+            total += subtotal;
+            html += `
+                <div class="flex justify-between items-center bg-white/5 p-3 rounded-xl border border-white/5 gap-2">
+                    <div class="flex-1 min-w-0 pr-1">
+                        <h5 class="text-white text-xs font-bold truncate">${item.name}</h5>
+                        <span class="text-[10px] text-gray-400">S/ ${item.price.toFixed(2)} c/u</span>
+                    </div>
+
+                    <!-- Controles de Cantidad -->
+                    <div class="flex items-center gap-1.5 bg-darkBg/60 px-2 py-1 rounded-lg border border-white/10">
+                        <button onclick="updateQty(${item.id}, -1)" class="text-gray-400 hover:text-white font-bold text-xs px-1">-</button>
+                        <span class="text-xs font-extrabold text-white min-w-[18px] text-center">${item.qty}</span>
+                        <button onclick="updateQty(${item.id}, 1)" class="text-gray-400 hover:text-white font-bold text-xs px-1">+</button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-neonGreen w-16 text-right">S/ ${subtotal.toFixed(2)}</span>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-400 text-xs hover:text-red-300 px-1">✕</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+        totalElem.innerText = `S/ ${total.toFixed(2)}`;
+    }
+
+    // Enviar la venta al backend mediante AJAX
+    async function processSale() {
+        if (cart.length === 0) {
+            alert('Agrega al menos un producto antes de procesar.');
+            return;
+        }
+
+        const btnProcess = document.getElementById('btn-process');
+        btnProcess.disabled = true;
+        btnProcess.innerText = 'Procesando venta...';
+
+        const payload = {
+            items: cart.map(item => ({ id: item.id, cantidad: item.qty })),
+            client_name: document.getElementById('cust-name').value,
+            client_doc: document.getElementById('cust-doc').value,
+            comprobante: document.getElementById('doc-type').value,
+            metodo_pago: document.getElementById('pay-method').value
+        };
+
+        try {
+            const response = await fetch("{% url 'pos:process_sale' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                alert(data.message);
+                
+                // Abrir el comprobante en PDF generado en una nueva pestaña
+                if (data.redirect_url) {
+                    window.open(data.redirect_url, '_blank');
+                }
+
+                // Recargar página para actualizar el stock mostrado en las tarjetas
+                window.location.reload();
+            } else {
+                alert('Error: ' + (data.error || 'Ocurrió un problema al procesar la venta.'));
+            }
+        } catch (error) {
+            console.error('Error en la petición:', error);
+            alert('Ocurrió un error de conexión con el servidor.');
+        } finally {
+            btnProcess.disabled = false;
+            btnProcess.innerText = 'Procesar Transacción';
+        }
+    }
+</script>
+{% endblock %}
