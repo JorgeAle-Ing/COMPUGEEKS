@@ -1,14 +1,14 @@
 # apps/rma/views.py
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
+from apps.users.decorators import module_access_required
 from .models import RmaTicket
 
-@login_required
+@module_access_required('rma')
 def rma_list_view(request):
     tickets = RmaTicket.objects.all()
     return render(request, 'rma/tickets.html', {'tickets': tickets})
 
-@login_required
+@module_access_required('rma')
 def create_ticket_view(request):
     if request.method == 'POST':
         customer_name = request.POST.get('customer_name')

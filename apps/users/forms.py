@@ -58,7 +58,10 @@ class CustomUserCreationForm(UserCreationForm):
                 'TECNICO': 'Tecnico',
                 'VENDEDOR': 'Vendedor',
                 'ADMIN': 'Administrador',
+                'GERENTE': 'Gerente',
+                'SUPERVISOR': 'Supervisor de Ventas',
                 'ALMACEN': 'Almacen',
+                'POSTVENTA': 'Postventa y Garantias',
             }
             group_name = role_to_group_map.get(user.role)
             if group_name:
@@ -66,3 +69,53 @@ class CustomUserCreationForm(UserCreationForm):
                 user.groups.add(group)
                 
         return user
+
+
+class UserManagementForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = (
+            'username',
+            'email',
+            'first_name',
+            'last_name',
+            'role',
+            'phone',
+            'is_active',
+        )
+        widgets = {
+            'username': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'role': forms.Select(attrs={'class': 'form-control'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, actor=None, **kwargs):
+        self.actor = actor
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if self.actor and self.instance.pk == self.actor.pk:
+            if not cleaned_data.get('is_active'):
+                self.add_error('is_active', 'No puedes desactivar tu propia cuenta.')
+            if cleaned_data.get('role') != self.instance.role:
+                self.add_error('role', 'No puedes cambiar tu propio rol.')
+        return cleaned_data
+
+
+class PasswordResetRequestForm(forms.Form):
+    identifier = forms.CharField(
+        max_length=254,
+        label='Usuario o correo electrónico',
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'autocomplete': 'username',
+            'placeholder': 'tu_usuario o correo@compugeeks.com',
+        }),
+    )
+
+    def clean_identifier(self):
+        return self.cleaned_data['identifier'].strip()

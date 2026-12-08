@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load access_tags %}
+
+{% block title %}Resultados de búsqueda | COMPUGEEKS{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white">Búsqueda global</h1>
+        <p class="text-gray-400 mt-1">
+            {% if searched %}Resultados para “{{ query }}”{% else %}Ingresa un término para buscar en las áreas disponibles.{% endif %}
+        </p>
+    </div>
+
+    <form method="get" action="{% url 'global_search' %}" class="glass-panel rounded-2xl p-4 flex gap-3 mb-8">
+        <label for="global-search" class="sr-only">Término de búsqueda</label>
+        <input id="global-search" type="search" name="q" value="{{ query }}" maxlength="100" required
+            placeholder="Producto, cliente, ticket o número de serie"
+            class="flex-grow rounded-xl px-4 py-3">
+        <button type="submit" class="px-5 py-3 rounded-xl bg-neonGreen text-black font-bold hover:bg-emerald-400">Buscar</button>
+    </form>
+
+    {% if searched %}
+    <div class="grid gap-6">
+        <section class="glass-panel rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Productos</h2>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for product in products %}
+                <a href="{% url 'catalog:product_list' %}?q={{ query|urlencode }}" class="rounded-xl border border-white/10 p-4 hover:border-neonGreen/50">
+                    <p class="text-neonGreen text-xs">{{ product.category.name }} · {{ product.brand.name }}</p>
+                    <h3 class="font-semibold text-white mt-1">{{ product.name }}</h3>
+                    <p class="text-gray-400 text-sm mt-2">S/ {{ product.price }} · Stock: {{ product.stock_general }}</p>
+                </a>
+                {% empty %}
+                <p class="text-gray-400">No se encontraron productos.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {% if user|can_access_module:"inventory" or user|can_access_module:"warranty_lookup" %}
+        <section class="glass-panel rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Series / IMEI</h2>
+            <div class="space-y-3">
+                {% for item in serial_items %}
+                <div class="flex flex-wrap justify-between gap-2 border-b border-white/10 pb-3">
+                    <span class="font-mono text-neonGreen">{{ item.serial_number }}</span>
+                    <span class="text-white">{{ item.product.name }}</span>
+                    <span class="text-gray-400">{{ item.get_status_display }}</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-400">No se encontraron series asociadas.</p>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if user|can_access_module:"warranty_lookup" %}
+        <section class="glass-panel rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Compras por número de serie</h2>
+            <div class="space-y-3">
+                {% for detail in sales_by_serial %}
+                <div class="flex flex-wrap justify-between gap-2 border-b border-white/10 pb-3">
+                    <span class="font-mono text-neonGreen">{{ detail.serial_item.serial_number }}</span>
+                    <span class="text-white">{{ detail.product.name }}</span>
+                    <span class="text-gray-400">{{ detail.sale.customer_name }} · {{ detail.sale.created_at|date:"d/m/Y" }}</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-400">No hay compras asociadas a esta serie.</p>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if user|can_access_module:"pos" %}
+        <section class="glass-panel rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Ventas / clientes</h2>
+            <div class="space-y-3">
+                {% for sale in sales_by_customer %}
+                <div class="flex flex-wrap justify-between gap-2 border-b border-white/10 pb-3">
+                    <span class="text-neonGreen">Venta #{{ sale.pk }}</span>
+                    <span class="text-white">{{ sale.customer_name }}</span>
+                    <span class="text-gray-400">{{ sale.get_doc_type_display }} · S/ {{ sale.total }}</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-400">No se encontraron ventas o clientes.</p>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if user|can_access_module:"rma" %}
+        <section class="glass-panel rounded-2xl p-6">
+            <h2 class="text-xl font-bold text-white mb-4">Tickets de servicio</h2>
+            <div class="space-y-3">
+                {% for ticket in tickets %}
+                <div class="flex flex-wrap justify-between gap-2 border-b border-white/10 pb-3">
+                    <span class="font-mono text-neonGreen">{{ ticket.ticket_code }}</span>
+                    <span class="text-white">{{ ticket.customer_name }} · {{ ticket.device_model }}</span>
+                    <span class="text-gray-400">{{ ticket.get_status_display }}</span>
+                </div>
+                {% empty %}
+                <p class="text-gray-400">No se encontraron tickets de servicio.</p>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

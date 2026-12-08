@@ -5,9 +5,10 @@ from datetime import datetime
 
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse
-from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.db import transaction
+
+from apps.users.decorators import module_access_required
 
 # Módulos de ReportLab para la generación del PDF de Proforma / Cotización
 from reportlab.lib.pagesizes import letter
@@ -18,7 +19,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from apps.catalog.models import Product
 
 
-@login_required
+@module_access_required('builder')
 def pc_builder_view(request):
     # Usamos __icontains para que coincida sin importar si es singular o plural
     cpus = Product.objects.filter(category__name__icontains='Procesador', is_active=True)
@@ -41,7 +42,7 @@ def pc_builder_view(request):
     return render(request, 'builder/configurator.html', context)
 
 
-@login_required
+@module_access_required('builder')
 @require_POST
 @transaction.atomic
 def generate_builder_quotation_pdf(request):
@@ -257,7 +258,7 @@ def generate_builder_quotation_pdf(request):
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 
-@login_required
+@module_access_required('builder')
 def download_builder_pdf(request):
     hex_data = request.session.get('last_builder_pdf')
     if not hex_data:
