@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}COMPUGEEKS | ERP & POS{% endblock %}</title>
+    {% load access_tags %}
 
     <!-- Script anti-parpadeo (FOUC): Carga el tema guardado antes de renderizar -->
     <script>
@@ -196,10 +197,24 @@
                 <!-- Menú Superior (Centro) -->
                 <nav class="hidden md:flex space-x-1">
                     <a href="{% url 'catalog:product_list' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Catálogo & Hardware</a>
+                    {% if user|can_access_module:"inventory" %}
+                    <a href="{% url 'inventory:index' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Inventario</a>
+                    {% endif %}
+                    {% if user|can_access_module:"builder" %}
                     <a href="{% url 'builder:pc_builder' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Arma tu PC</a>
+                    {% endif %}
+                    {% if user|can_access_module:"rma" %}
                     <a href="{% url 'rma:rma_list' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Soporte & RMA</a>
+                    {% endif %}
+                    {% if user|can_access_module:"pos" %}
                     <a href="{% url 'pos:pos_terminal' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Tienda</a>
+                    {% endif %}
+                    {% if user|can_access_module:"dashboard" %}
                     <a href="{% url 'dashboard:index' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Dashboard ERP</a>
+                    {% endif %}
+                    {% if user|can_access_module:"user_management" %}
+                    <a href="{% url 'users:user_list' %}" class="text-gray-300 hover:text-white px-4 py-2 rounded-full text-sm font-medium transition-colors hover:bg-white/10">Usuarios</a>
+                    {% endif %}
                 </nav>
 
                 <!-- Acciones (Derecha) -->

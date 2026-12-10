@@ -13,13 +13,20 @@
 ## 🚀 Características Principales
 
 * **🔐 Autenticación y Control de Acceso por Roles (RBAC):**
-  * Gestión de roles jerárquicos: *Administrador, Gerente, Supervisor, Cajero, Vendedor, Almacenero y Técnico*.
-  * Asignación automática de permisos por grupos de Django.
+  * Áreas separadas para *Administrador, Gerente, Supervisor, Vendedor, Cajero, Almacén, Técnico y Postventa*.
+  * Los permisos se validan en el servidor para cotizaciones/ensamblaje, POS, RMA, reportes y gestión de usuarios; el menú solo muestra las áreas permitidas.
+  * El Administrador puede crear, editar, activar/desactivar y cambiar contraseñas desde **Usuarios**; las cuentas con ventas asociadas se desactivan en vez de eliminarse para conservar el historial.
+  * Las solicitudes de recuperación se guardan para que el Administrador las revise; no se envían correos automáticamente.
   * Protección CSRF y sanitización de sesiones.
 
 * **🏷️ Catálogo de Productos (`apps.catalog`):**
   * Organización multicategoría y gestión de marcas.
   * Control de precios base, ofertas y precios de lista.
+  * Catálogo de demostración repetible: `python manage.py seed_demo_catalog` agrega 88 productos con existencias, precios referenciales y perfiles de uso sin borrar productos existentes.
+
+* **🔎 Inicio y búsqueda global:**
+  * Accesos rápidos a catálogo, armado, inventario, servicio técnico, POS y KPI según el rol.
+  * Búsqueda de productos para todos y consultas de series, compras, ventas y tickets limitadas por permisos.
 
 * **📦 Inventario y Trazabilidad (`apps.inventory`):**
   * Trazabilidad exacta de stock por números de serie e IMEIs.

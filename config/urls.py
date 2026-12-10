@@ -6,6 +6,8 @@ from django.views.generic import TemplateView
 from django.conf import settings
 from django.conf.urls.static import static
 
+from .views import global_search_view
+
 urlpatterns = [
     path('admin/', admin.site.urls),
     
@@ -21,7 +23,9 @@ urlpatterns = [
     path('rma/', include('apps.rma.urls', namespace='rma')),
     
     path('dashboard/', include('apps.dashboard.urls', namespace='dashboard')),
+    path('inventory/', include('apps.inventory.urls', namespace='inventory')),
     path('users/', include('apps.users.urls')),
+    path('buscar/', global_search_view, name='global_search'),
     # Home
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
 

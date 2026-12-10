@@ -4,8 +4,9 @@ from datetime import datetime
 
 from django.shortcuts import render
 from django.http import HttpResponse
-from django.contrib.auth.decorators import login_required
 from django.db.models import Sum, F
+
+from apps.users.decorators import module_access_required
 
 # Módulos de ReportLab para la generación de PDF
 from reportlab.lib.pagesizes import letter
@@ -18,7 +19,7 @@ from apps.catalog.models import Product
 from apps.rma.models import RmaTicket
 
 
-@login_required
+@module_access_required('dashboard')
 def dashboard_view(request):
     # Métricas de Catálogo e Inventario
     total_products = Product.objects.filter(is_active=True).count()
@@ -44,7 +45,7 @@ def dashboard_view(request):
     return render(request, 'dashboard/index.html', context)
 
 
-@login_required
+@module_access_required('dashboard')
 def export_dashboard_pdf(request):
     # 1. Obtener las métricas actualizadas de la BD
     total_products = Product.objects.filter(is_active=True).count()

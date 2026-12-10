@@ -5,9 +5,10 @@ from datetime import datetime
 
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse, JsonResponse
-from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.db import transaction
+
+from apps.users.decorators import module_access_required
 
 # Módulos de ReportLab para la generación del comprobante en PDF
 from reportlab.lib.pagesizes import letter
@@ -20,7 +21,7 @@ from apps.catalog.models import Product
 from .models import Sale, SaleDetail  # <--- Modelos actualizados
 
 
-@login_required
+@module_access_required('pos')
 def pos_terminal_view(request):
     products = Product.objects.filter(is_active=True).select_related('brand', 'category')
     return render(request, 'pos/terminal.html', {
@@ -28,7 +29,7 @@ def pos_terminal_view(request):
     })
 
 
-@login_required
+@module_access_required('pos')
 @require_POST
 @transaction.atomic
 def process_pos_sale(request):
@@ -224,7 +225,7 @@ def process_pos_sale(request):
         return JsonResponse({'success': False, 'error': str(e)}, status=500)
 
 
-@login_required
+@module_access_required('pos')
 def download_last_receipt(request):
     hex_data = request.session.get('last_pdf_receipt')
     if not hex_data:
